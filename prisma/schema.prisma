@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AssetType {
+  POWER_TRANSFORMER
+  CIRCUIT_BREAKER
+  SWITCHGEAR
+  CT_PT
+  PROTECTION_RELAY
+}
+
+enum MaintenanceType {
+  INSPECTION
+  PREVENTIVE
+  CORRECTIVE
+  OVERHAUL
+}
+
+enum TestStatus {
+  PASS
+  WATCH
+  FAIL
+}
+
+model Substation {
+  id              String  @id @default(cuid())
+  name            String  @unique
+  region          String
+  voltageKv       Int
+  customersServed Int
+  assets          Asset[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([region])
+}
+
+model Asset {
+  id              String           @id @default(cuid())
+  substationId    String
+  type            AssetType
+  tag             String           @unique
+  manufacturer    String
+  installDate     DateTime         @db.Date
+  conditionScore  Int
+  redundancy      Boolean          @default(false)
+  replacementCost Decimal          @db.Decimal(14, 2)
+  notes           String?
+  substation      Substation       @relation(fields: [substationId], references: [id], onDelete: Cascade)
+  maintenanceLogs MaintenanceLog[]
+  testResults     TestResult[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([substationId])
+  @@index([type])
+  @@index([conditionScore])
+}
+
+model MaintenanceLog {
+  id        String          @id @default(cuid())
+  assetId   String
+  date      DateTime        @db.Date
+  type      MaintenanceType
+  findings  String
+  cost      Decimal         @db.Decimal(14, 2)
+  asset     Asset           @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+
+  @@index([assetId, date])
+}
+
+model TestResult {
+  id        String     @id @default(cuid())
+  assetId   String
+  date      DateTime   @db.Date
+  testName  String
+  value     String
+  status    TestStatus
+  asset     Asset      @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+
+  @@index([assetId, date])
+}

@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply min-h-screen bg-slate-50 text-slate-900 antialiased;
+  background-image: radial-gradient(circle at top right, #e0f2fe 0, transparent 28rem);
+}
+
+@layer components {
+  .page-shell {
+    @apply mx-auto max-w-7xl px-5 py-8 sm:px-8;
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm;
+  }
+  .field {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100;
+  }
+  .button-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-utility-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-utility-700 focus:outline-none focus:ring-4 focus:ring-sky-200 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+}
